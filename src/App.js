@@ -8,31 +8,42 @@ import {
 	Group,
 	Card,
 	ActionIcon,
-	Code,
 } from '@mantine/core';
 import { useState, useRef, useEffect } from 'react';
 import { MoonStars, Sun, Trash } from 'tabler-icons-react';
 
+import { MantineProvider, ColorSchemeProvider } from '@mantine/core';
+import { useHotkeys } from '@mantine/hooks';
 import {
-	MantineProvider,
-	ColorSchemeProvider,
-	ColorScheme,
-} from '@mantine/core';
-import { useColorScheme } from '@mantine/hooks';
-import { useHotkeys, useLocalStorage } from '@mantine/hooks';
+	applyThemePreference,
+	isValidTheme,
+	writeThemePreference,
+} from './themePreference';
 
-export default function App() {
+export default function App({ initialTheme = 'light' }) {
 	const [tasks, setTasks] = useState([]);
 	const [opened, setOpened] = useState(false);
+	const [colorScheme, setColorScheme] = useState(
+		isValidTheme(initialTheme) ? initialTheme : 'light'
+	);
+	const toggleColorScheme = value => {
+		const requestedTheme =
+			isValidTheme(value)
+				? value
+				: colorScheme === 'dark'
+				? 'light'
+				: 'dark';
+		const resolvedTheme = applyThemePreference(requestedTheme);
+		setColorScheme(resolvedTheme);
 
-	const preferredColorScheme = useColorScheme();
-	const [colorScheme, setColorScheme] = useLocalStorage({
-		key: 'mantine-color-scheme',
-		defaultValue: 'light',
-		getInitialValueInEffect: true,
-	});
-	const toggleColorScheme = value =>
-		setColorScheme(value || (colorScheme === 'dark' ? 'light' : 'dark'));
+		let browserStorage = null;
+		try {
+			browserStorage = window.localStorage;
+		} catch (_error) {
+			browserStorage = null;
+		}
+		writeThemePreference(resolvedTheme, browserStorage);
+	};
 
 	useHotkeys([['mod+J', () => toggleColorScheme()]]);
 
@@ -68,17 +79,24 @@ export default function App() {
 	}
 
 	function loadTasks() {
-		let loadedTasks = localStorage.getItem('tasks');
+		try {
+			let loadedTasks = localStorage.getItem('tasks');
+			let tasks = JSON.parse(loadedTasks);
 
-		let tasks = JSON.parse(loadedTasks);
-
-		if (tasks) {
-			setTasks(tasks);
+			if (Array.isArray(tasks)) {
+				setTasks(tasks);
+			}
+		} catch (_error) {
+			setTasks([]);
 		}
 	}
 
 	function saveTasks(tasks) {
-		localStorage.setItem('tasks', JSON.stringify(tasks));
+		try {
+			localStorage.setItem('tasks', JSON.stringify(tasks));
+		} catch (_error) {
+			// Task persistence failures do not affect theme state.
+		}
 	}
 
 	useEffect(() => {
@@ -143,13 +161,18 @@ export default function App() {
 								My Tasks
 							</Title>
 							<ActionIcon
+								component='button'
+								type='button'
+								aria-label='Toggle color theme'
+								aria-pressed={colorScheme === 'dark'}
+								data-testid='theme-toggle'
 								color={'blue'}
 								onClick={() => toggleColorScheme()}
 								size='lg'>
 								{colorScheme === 'dark' ? (
-									<Sun size={16} />
+									<Sun size={16} aria-hidden='true' />
 								) : (
-									<MoonStars size={16} />
+									<MoonStars size={16} aria-hidden='true' />
 								)}
 							</ActionIcon>
 						</Group>
@@ -177,6 +200,7 @@ export default function App() {
 										</Card>
 									);
 								}
+								return null;
 							})
 						) : (
 							<Text size={'lg'} mt={'md'} color={'dimmed'}>
