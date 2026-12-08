@@ -61,4 +61,32 @@ describe('US-005 theme toggle', () => {
 		expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
 	});
+
+	test('invalid and valid initial states remain exact', () => {
+		const { rerender } = render(<App initialTheme="Dark" />);
+		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
+			.toHaveAttribute('aria-pressed', 'false');
+
+		rerender(<App initialTheme="dark" />);
+		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
+			.toHaveAttribute('aria-pressed', 'true');
+	});
+
+	test('write failure leaves Dark active and todo state unchanged', () => {
+		localStorage.setItem('tasks', JSON.stringify([
+			{ title: 'Persisted todo', summary: 'Keep this record' },
+		]));
+		const setItem = jest.spyOn(Storage.prototype, 'setItem')
+			.mockImplementation(() => {
+				throw new Error('blocked');
+			});
+
+		render(<App initialTheme="light" />);
+		fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+
+		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
+			.toHaveAttribute('aria-pressed', 'true');
+		expect(screen.getByText('Persisted todo')).toBeInTheDocument();
+		setItem.mockRestore();
+	});
 });
