@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from './App';
 
 describe('US-005 theme toggle', () => {
@@ -28,10 +29,10 @@ describe('US-005 theme toggle', () => {
 		const toggle = screen.getByRole('button', { name: 'Toggle color theme' });
 
 		toggle.focus();
-		fireEvent.click(toggle);
+		userEvent.keyboard('{Enter}');
 		expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
-		fireEvent.click(toggle);
+		userEvent.keyboard(' ');
 		expect(toggle).toHaveAttribute('aria-pressed', 'false');
 	});
 
@@ -62,10 +63,10 @@ describe('US-005 theme toggle', () => {
 	});
 
 	test('invalid and valid initial states remain exact', () => {
-		const first = render(<App initialTheme="Dark" />);
+		const view = render(<App initialTheme="Dark" />);
 		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
 			.toHaveAttribute('aria-pressed', 'false');
-		first.unmount();
+		view.unmount();
 
 		render(<App initialTheme="dark" />);
 		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
@@ -110,9 +111,11 @@ describe('US-005 theme toggle', () => {
 		expect(screen.getByText('Regression todo')).toBeInTheDocument();
 
 		const buttons = screen.getAllByRole('button');
+		/* eslint-disable testing-library/no-node-access */
 		const deleteButton = buttons.find(button =>
 			button.querySelector('svg.icon-tabler-trash')
 		);
+		/* eslint-enable testing-library/no-node-access */
 		fireEvent.click(deleteButton);
 		expect(JSON.parse(localStorage.getItem('tasks'))).toEqual([]);
 	});
