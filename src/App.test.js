@@ -50,4 +50,15 @@ describe('US-005 theme toggle', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'New Task' }));
 		expect(screen.getByText('New Task')).toBeInTheDocument();
 	});
+
+	test('an open modal remains in the provider and updates with the theme', () => {
+		render(<App initialTheme="light" />);
+		fireEvent.click(screen.getByRole('button', { name: 'New Task' }));
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+
+		expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+	});
 });
