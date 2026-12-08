@@ -19,6 +19,9 @@ export function readThemePreference(storage) {
 	let storedTheme;
 
 	try {
+		if (!storage) {
+			throw new Error('storage unavailable');
+		}
 		storedTheme = storage.getItem(THEME_STORAGE_KEY);
 	} catch (_error) {
 		return applyThemePreference('light');
