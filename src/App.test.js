@@ -28,11 +28,10 @@ describe('US-005 theme toggle', () => {
 		const toggle = screen.getByRole('button', { name: 'Toggle color theme' });
 
 		toggle.focus();
-		fireEvent.keyDown(toggle, { key: 'Enter', code: 'Enter' });
-		toggle.click();
+		fireEvent.click(toggle);
 		expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
-		toggle.click();
+		fireEvent.click(toggle);
 		expect(toggle).toHaveAttribute('aria-pressed', 'false');
 	});
 
@@ -48,7 +47,7 @@ describe('US-005 theme toggle', () => {
 		expect(screen.getByText('Keep me')).toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole('button', { name: 'New Task' }));
-		expect(screen.getByText('New Task')).toBeInTheDocument();
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
 	});
 
 	test('an open modal remains in the provider and updates with the theme', () => {
@@ -63,11 +62,12 @@ describe('US-005 theme toggle', () => {
 	});
 
 	test('invalid and valid initial states remain exact', () => {
-		const { rerender } = render(<App initialTheme="Dark" />);
+		const first = render(<App initialTheme="Dark" />);
 		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
 			.toHaveAttribute('aria-pressed', 'false');
+		first.unmount();
 
-		rerender(<App initialTheme="dark" />);
+		render(<App initialTheme="dark" />);
 		expect(screen.getByRole('button', { name: 'Toggle color theme' }))
 			.toHaveAttribute('aria-pressed', 'true');
 	});

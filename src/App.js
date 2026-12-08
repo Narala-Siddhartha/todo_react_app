@@ -200,6 +200,7 @@ export default function App({ initialTheme = 'light' }) {
 										</Card>
 									);
 								}
+								return null;
 							})
 						) : (
 							<Text size={'lg'} mt={'md'} color={'dimmed'}>
