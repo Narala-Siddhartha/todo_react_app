@@ -50,6 +50,9 @@ export function writeThemePreference(theme, storage) {
 	}
 
 	try {
+		if (!storage) {
+			throw new Error('storage unavailable');
+		}
 		storage.setItem(THEME_STORAGE_KEY, resolvedTheme);
 	} catch (_error) {
 		// Storage failures must not roll back the active UI scheme.
