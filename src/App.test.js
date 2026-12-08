@@ -89,4 +89,31 @@ describe('US-005 theme toggle', () => {
 		expect(screen.getByText('Persisted todo')).toBeInTheDocument();
 		setItem.mockRestore();
 	});
+
+	test('todo add, delete, and theme persistence remain independent', () => {
+		render(<App initialTheme="light" />);
+		fireEvent.click(screen.getByRole('button', { name: 'New Task' }));
+		fireEvent.change(screen.getByPlaceholderText('Task Title'), {
+			target: { value: 'Regression todo' },
+		});
+		fireEvent.change(screen.getByPlaceholderText('Task Summary'), {
+			target: { value: 'Remains unchanged' },
+		});
+		fireEvent.click(screen.getByRole('button', { name: 'Create Task' }));
+
+		expect(screen.getByText('Regression todo')).toBeInTheDocument();
+		expect(JSON.parse(localStorage.getItem('tasks'))).toEqual([
+			{ title: 'Regression todo', summary: 'Remains unchanged' },
+		]);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+		expect(screen.getByText('Regression todo')).toBeInTheDocument();
+
+		const buttons = screen.getAllByRole('button');
+		const deleteButton = buttons.find(button =>
+			button.querySelector('svg.icon-tabler-trash')
+		);
+		fireEvent.click(deleteButton);
+		expect(JSON.parse(localStorage.getItem('tasks'))).toEqual([]);
+	});
 });
